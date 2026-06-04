@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Polla Mundialista 2026</title>
+<style>
+  :root {
+    --verde:       #1D9E75;
+    --verde-claro: #EAF3DE;
+    --azul:        #378ADD;
+    --azul-claro:  #E6F1FB;
+    --dorado:      #BA7517;
+    --dorado-claro:#FAEEDA;
+    --rojo:        #E24B4A;
+    --rojo-claro:  #FEECEB;
+    --fondo:       #F5F5F0;
+    --card:        #FFFFFF;
+    --borde:       #E0DED6;
+    --texto:       #1A1A1A;
+    --texto-muted: #6B6B65;
+    --admin-color: #7C3AED;
+    --admin-light: #EDE9FE;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--fondo); color: var(--texto); min-height: 100vh; }
+
+  /* ── HERO ── */
+  .hero {
+    background-image: url('https://images.unsplash.com/photo-1508098682722-e99c43a406b2?w=1200&q=80');
+    background-size: cover; background-position: center;
+    position: relative; padding: 48px 24px 32px; text-align: center;
+  }
+  .hero::before { content:''; position:absolute; inset:0; background:linear-gradient(to bottom,rgba(0,0,0,.55),rgba(0,0,0,.75)); }
+  .hero-content { position:relative; z-index:1; }
+  .hero-logo { width:80px; height:80px; border-radius:50%; object-fit:cover; border:3px solid rgba(255,255,255,.6); margin:0 auto 12px; display:block; }
+  .hero h1 { font-size:2rem; font-weight:700; color:#fff; letter-spacing:-.5px; }
+  .hero p  { font-size:1rem; color:rgba(255,255,255,.75); margin-top:6px; }
+
+  /* Barra admin en hero */
+  .hero-admin-bar { position:absolute; top:12px; right:16px; z-index:2; display:flex; align-items:center; gap:8px; }
+  .admin-badge { background:var(--admin-color); color:#fff; font-size:11px; font-weight:600; padding:4px 10px; border-radius:20px; letter-spacing:.3px; }
+  .btn-logout  { background:rgba(255,255,255,.15); color:#fff; border:1px solid rgba(255,255,255,.3); font-size:12px; padding:4px 10px; border-radius:6px; cursor:pointer; }
+  .btn-logout:hover { background:rgba(255,255,255,.25); }
+  .btn-login-hero { background:rgba(255,255,255,.15); color:#fff; border:1px solid rgba(255,255,255,.3); font-size:12px; padding:5px 14px; border-radius:6px; cursor:pointer; display:flex; align-items:center; gap:5px; }
+  .btn-login-hero:hover { background:rgba(255,255,255,.25); }
+
+  /* ── TABS ── */
+  .tabs-wrapper { background:var(--card); border-bottom:1px solid var(--borde); position:sticky; top:0; z-index:100; }
+  .tabs { display:flex; overflow-x:auto; max-width:1100px; margin:0 auto; padding:0 16px; gap:4px; }
+  .tab { padding:14px 18px; font-size:14px; font-weight:500; cursor:pointer; border:none; background:none; color:var(--texto-muted); border-bottom:3px solid transparent; white-space:nowrap; transition:all .15s; }
+  .tab:hover  { color:var(--texto); }
+  .tab.active { color:var(--verde); border-bottom-color:var(--verde); }
+  .tab-admin  { color:var(--admin-color) !important; }
+  .tab-admin.active { border-bottom-color:var(--admin-color) !important; }
+
+  /* ── MAIN ── */
+  .main { max-width:1100px; margin:0 auto; padding:24px 16px; }
+  .section { display:none; }
+  .section.active { display:block; }
+
+  /* ── GRUPOS ── */
+  .groups-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:20px; }
+  .group-card { background:var(--card); border:1px solid var(--borde); border-radius:12px; overflow:hidden; }
+  .group-header { padding:12px 16px; display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--borde); }
+  .group-title { font-size:15px; font-weight:600; }
+  .group-sub   { font-size:12px; color:var(--texto-muted); margin-top:1px; }
+  .group-table { width:100%; border-collapse:collapse; font-size:13px; }
+  .group-table thead th { padding:7px 12px; text-align:left; color:var(--texto-muted); font-weight:500; font-size:11px; background:#FAFAF8; border-bottom:1px solid var(--borde); text-transform:uppercase; letter-spacing:.4px; }
+  .group-table thead th:not(:first-child) { text-align:center; width:34px; }
+  .group-table td { padding:9px 12px; border-bottom:1px solid #F0F0EA; }
+  .group-table td:not(:first-child) { text-align:center; font-variant-numeric:tabular-nums; }
+  .group-table tbody tr:last-child td { border-bottom:none; }
+  .group-table tbody tr.q1 td { border-left:4px solid var(--verde); padding-left:8px; }
+  .group-table tbody tr.q2 td { border-left:4px solid var(--azul);  padding-left:8px; }
+  .team-cell { display:flex; align-items:center; gap:10px; }
+  .team-flag  { width:28px; height:20px; border-radius:3px; object-fit:cover; border:1px solid var(--borde); flex-shrink:0; background:#eee; }
+  .pts-cell   { font-weight:600; color:var(--verde); }
+  .edit-btn   { display:inline-flex; align-items:center; gap:4px; font-size:11px; padding:4px 10px; border:1px solid var(--borde); border-radius:6px; background:none; cursor:pointer; color:var(--texto-muted); transition:all .15s; margin:10px 12px 12px; }
+  .edit-btn:hover { background:var(--fondo); color:var(--texto); }
+  .legend { display:flex; gap:16px; flex-wrap:wrap; font-size:12px; color:var(--texto-muted); margin-bottom:20px; }
+  .legend-item { display:flex; align-items:center; gap:6px; }
+  .legend-dot  { width:12px; height:12px; border-radius:3px; }
+
+  /* ── ELIMINATORIAS ── */
+  .round-label { font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.6px; color:var(--texto-muted); margin-bottom:16px; }
+  .matches-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:16px; }
+  .match-card { background:var(--card); border:1px solid var(--borde); border-radius:12px; overflow:hidden; }
+  .match-card-header { padding:8px 14px; background:#FAFAF8; border-bottom:1px solid var(--borde); display:flex; justify-content:space-between; align-items:center; }
+  .match-label { font-size:12px; font-weight:600; color:var(--texto-muted); }
+  .status-badge   { font-size:11px; padding:2px 8px; border-radius:20px; font-weight:500; }
+  .status-pending { background:#F0F0EA; color:var(--texto-muted); }
+  .status-live    { background:var(--rojo-claro); color:var(--rojo); }
+  .status-done    { background:var(--verde-claro); color:var(--verde); }
+  .match-body { padding:14px; }
+  .match-row { display:flex; align-items:center; gap:10px; padding:8px 0; }
+  .match-row:first-of-type { border-bottom:1px solid #F0F0EA; margin-bottom:4px; padding-bottom:12px; }
+  .match-flag { width:32px; height:22px; border-radius:4px; object-fit:cover; border:1px solid var(--borde); background:#eee; flex-shrink:0; }
+  .match-team-name { flex:1; font-size:14px; font-weight:500; }
+  .match-team-name.tbd { color:var(--texto-muted); font-style:italic; font-weight:400; }
+  .score-num { font-size:20px; font-weight:700; min-width:22px; text-align:center; }
+  .score-num.winner { color:var(--verde); }
+  .score-num.loser  { color:var(--texto-muted); font-weight:400; }
+  .score-num.empty  { color:var(--borde); }
+
+  /* ── POLLA ── */
+  .stats-row { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:14px; margin-bottom:24px; }
+  .stat-box { background:var(--card); border:1px solid var(--borde); border-radius:10px; padding:16px; }
+  .stat-box .label { font-size:12px; color:var(--texto-muted); margin-bottom:4px; }
+  .stat-box .value { font-size:26px; font-weight:700; }
+  .ranking-card { background:var(--card); border:1px solid var(--borde); border-radius:12px; overflow:hidden; }
+  .ranking-table { width:100%; border-collapse:collapse; font-size:14px; }
+  .ranking-table thead th { padding:10px 16px; text-align:left; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.4px; color:var(--texto-muted); background:#FAFAF8; border-bottom:1px solid var(--borde); }
+  .ranking-table td { padding:12px 16px; border-bottom:1px solid #F5F5F0; }
+  .ranking-table tbody tr:last-child td { border-bottom:none; }
+  .ranking-table tbody tr:hover { background:#FAFAF8; }
+  .rank-num { font-weight:700; color:var(--texto-muted); width:30px; }
+  .rank-1 .rank-num { color:#BA7517; }
+  .rank-2 .rank-num { color:#888; }
+  .rank-3 .rank-num { color:#A0522D; }
+  .participant-avatar { width:36px; height:36px; border-radius:50%; object-fit:cover; border:2px solid var(--borde); background:#ddd; flex-shrink:0; }
+  .participant-name-cell { display:flex; align-items:center; gap:10px; }
+  .pts-cell-big { font-weight:700; font-size:17px; color:var(--verde); }
+
+  /* ── PANEL ADMIN ── */
+  .admin-panel { background:var(--card); border:1.5px solid var(--admin-color); border-radius:12px; overflow:hidden; margin-bottom:24px; }
+  .admin-panel-header { background:var(--admin-light); padding:14px 20px; display:flex; align-items:center; gap:10px; border-bottom:1px solid #DDD6FE; }
+  .admin-panel-header h3 { font-size:15px; font-weight:600; color:var(--admin-color); }
+  .admin-panel-body { padding:20px; }
+  .admin-section-title { font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.5px; color:var(--texto-muted); margin-bottom:12px; }
+
+  .participants-admin-list { display:flex; flex-direction:column; gap:10px; margin-bottom:16px; }
+  .participant-admin-row { background:#FAFAF8; border:1px solid var(--borde); border-radius:10px; padding:12px 16px; }
+  .participant-admin-row-top { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+  .participant-admin-name { font-size:14px; font-weight:600; flex:1; }
+  .btn-del { background:none; border:1px solid var(--borde); border-radius:6px; padding:3px 8px; font-size:12px; color:var(--rojo); cursor:pointer; }
+  .btn-del:hover { background:var(--rojo-claro); border-color:var(--rojo); }
+  .btn-edit-pts { background:none; border:1px solid var(--borde); border-radius:6px; padding:3px 10px; font-size:12px; color:var(--texto-muted); cursor:pointer; }
+  .btn-edit-pts:hover { background:var(--fondo); }
+
+  .pronosticos-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:8px; }
+  .pronostico-item { display:flex; align-items:center; gap:8px; font-size:12px; }
+  .pronostico-item label { flex:1; color:var(--texto-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pronostico-item input { width:36px; text-align:center; padding:3px; border:1px solid var(--borde); border-radius:5px; font-size:13px; }
+  .pronostico-sep { font-size:11px; color:var(--texto-muted); }
+
+  .add-row { display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; }
+  .add-row input { flex:1; min-width:180px; padding:9px 14px; border:1px solid var(--borde); border-radius:8px; font-size:14px; }
+  .add-row input:focus { outline:none; border-color:var(--verde); }
+  .add-row button { padding:9px 20px; background:var(--verde); color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer; }
+  .add-row button:hover { opacity:.88; }
+  .btn-admin-add { padding:9px 20px; background:var(--admin-color); color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer; }
+  .btn-admin-add:hover { opacity:.88; }
+  .btn-recalc { display:flex; align-items:center; gap:6px; padding:9px 20px; background:var(--dorado); color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer; margin-top:12px; }
+  .btn-recalc:hover { opacity:.88; }
+
+  /* ── MODALES ── */
+  .modal-backdrop { position:fixed; inset:0; background:rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; z-index:999; padding:16px; }
+  .modal { background:var(--card); border-radius:14px; padding:24px; width:460px; max-width:100%; max-height:85vh; overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,.25); }
+  .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
+  .modal-header h3 { font-size:17px; font-weight:600; }
+  .modal-close { background:none; border:none; font-size:22px; cursor:pointer; color:var(--texto-muted); line-height:1; }
+  .modal-match { display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid #F0F0EA; }
+  .modal-match:last-of-type { border-bottom:none; }
+  .modal-team { flex:1; font-size:13px; display:flex; align-items:center; gap:8px; }
+  .modal-team.right { flex-direction:row-reverse; }
+  .modal-score-input { width:46px; text-align:center; font-size:16px; padding:5px; border:1.5px solid var(--borde); border-radius:6px; }
+  .modal-score-input:focus { border-color:var(--verde); outline:none; }
+  .modal-footer { display:flex; gap:10px; justify-content:flex-end; margin-top:20px; }
+  .btn-cancel  { padding:8px 18px; border:1px solid var(--borde); border-radius:8px; background:none; font-size:13px; cursor:pointer; }
+  .btn-primary { padding:8px 18px; background:var(--verde); color:#fff; border:none; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; }
+  .btn-primary-admin { padding:8px 18px; background:var(--admin-color); color:#fff; border:none; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; }
+
+  /* Login modal especial */
+  .login-modal { width:360px; }
+  .login-modal .field { margin-bottom:14px; }
+  .login-modal .field label { display:block; font-size:12px; font-weight:600; color:var(--texto-muted); margin-bottom:5px; text-transform:uppercase; letter-spacing:.3px; }
+  .login-modal .field input { width:100%; padding:10px 14px; border:1.5px solid var(--borde); border-radius:8px; font-size:14px; }
+  .login-modal .field input:focus { outline:none; border-color:var(--admin-color); }
+  .login-error { color:var(--rojo); font-size:13px; margin-top:8px; display:none; }
+
+  /* Aviso no-admin */
+  .nonadmin-notice { text-align:center; padding:48px 24px; color:var(--texto-muted); }
+  .nonadmin-notice p { font-size:15px; margin-bottom:16px; }
+  .btn-login-inline { padding:10px 24px; background:var(--admin-color); color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer; }
+
+  /* Info de puntos */
+  .puntos-info { background:var(--azul-claro); border:1px solid #B5D4F4; border-radius:8px; padding:12px 16px; font-size:12px; color:#185FA5; margin-bottom:16px; line-height:1.7; }
+
+  .save-btn { width:100%; margin-top:10px; padding:8px; background:var(--verde); color:#fff; border:none; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; transition:opacity .15s; }
+  .save-btn:hover { opacity:.88; }
+
+  @media(max-width:600px) {
+    .hero h1 { font-size:1.5rem; }
+    .tab { padding:12px 12px; font-size:13px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     HERO
+═══════════════════════════════════════════ -->
+<div class="hero">
+  <div class="hero-admin-bar" id="admin-bar-hero">
+    <!-- se rellena por JS -->
+  </div>
+  <div class="hero-content">
+    <img class="hero-logo"
+         src="https://upload.wikimedia.org/wikipedia/en/thumb/4/43/FIFA_World_Cup_2026_logo.svg/200px-FIFA_World_Cup_2026_logo.svg.png"
+         alt="Logo" onerror="this.style.display='none'">
+    <h1>  Mundialito la envidia 2026</h1>
+    <p>sapos</p>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs-wrapper">
+  <div class="tabs" id="main-tabs">
+    <button class="tab active" onclick="showTab('grupos',this)"> Grupos</button>
+    <button class="tab" onclick="showTab('octavos',this)"> Octavos</button>
+    <button class="tab" onclick="showTab('cuartos',this)"> Cuartos</button>
+    <button class="tab" onclick="showTab('semis',this)"> Semifinales</button>
+    <button class="tab" onclick="showTab('final',this)"> Final</button>
+    <button class="tab" onclick="showTab('polla',this)"> Clasificacion</button>
+    <button class="tab tab-admin" id="tab-admin" onclick="showTab('admin',this)" style="display:none">🔐 Admin</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- GRUPOS -->
+  <div id="grupos" class="section active">
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--verde)"></div> Clasifica 1°</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--azul)"></div>  Clasifica 2°</div>
+    </div>
+    <div class="groups-grid" id="groups-grid"></div>
+  </div>
+
+  <!-- OCTAVOS -->
+  <div id="octavos" class="section">
+    <p class="round-label">Octavos de final</p>
+    <div class="matches-grid" id="octavos-matches"></div>
+  </div>
+
+  <!-- CUARTOS -->
+  <div id="cuartos" class="section">
+    <p class="round-label">Cuartos de final</p>
+    <div class="matches-grid" id="cuartos-matches"></div>
+  </div>
+
+  <!-- SEMIS -->
+  <div id="semis" class="section">
+    <p class="round-label">Semifinales</p>
+    <div class="matches-grid" id="semis-matches"></div>
+  </div>
+
+  <!-- FINAL -->
+  <div id="final" class="section">
+    <p class="round-label">Final y tercer puesto</p>
+    <div class="matches-grid" id="final-matches"></div>
+  </div>
+C
+  <!-- POLLA (lectura pública) -->
+  <div id="polla" class="section">
+    <div class="stats-row">
+      <div class="stat-box"><div class="label">Participantes</div><div class="value" id="st-part">0</div></div>
+      <div class="stat-box"><div class="label">Partidos jugados</div><div class="value" id="st-played">0</div></div>
+      <div class="stat-box"><div class="label">Líder</div><div class="value" style="font-size:18px" id="st-leader">—</div></div>
+    </div>
+    <div class="ranking-card">
+      <table class="ranking-table">
+        <thead><tr><th>#</th><th>Participante</th><th>Exactos</th><th>Parciales</th><th>Pts</th></tr></thead>
+        <tbody id="ranking-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ADMIN -->
+  <div id="admin" class="section">
+    <div id="admin-content">
+      <!-- se rellena por JS según si está logueado -->
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- Modal grupos (resultados) -->
+<div id="group-modal" class="modal-backdrop" style="display:none">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-group-title">Resultados</h3>
+      <button class="modal-close" onclick="closeGroupModal()">✕</button>
+    </div>
+    <div id="modal-matches-list"></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeGroupModal()">Cancelar</button>
+      <button class="btn-primary" onclick="saveGroupModal()">Guardar resultados</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal login admin -->
+<div id="login-modal" class="modal-backdrop" style="display:none">
+  <div class="modal login-modal">
+    <div class="modal-header">
+      <h3>🔐 Acceso administrador</h3>
+      <button class="modal-close" onclick="closeLoginModal()">✕</button>
+    </div>
+    <div class="field">
+      <label>Usuario</label>
+      <input type="text" id="login-user" placeholder="admin" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>Contraseña</label>
+      <input type="password" id="login-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter') doLogin()">
+    </div>
+    <p class="login-error" id="login-error">Usuario o contraseña incorrectos</p>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeLoginModal()">Cancelar</button>
+      <button class="btn-primary-admin" onclick="doLogin()">Entrar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================================================================
+   ⚙️  CONFIGURACIÓN ADMIN
+   Cambia el usuario y contraseña aquí
+   ================================================================ */
+const ADMIN_USER = 'admin';
+const ADMIN_PASS = 'mundial2026';   // 👈 Cambia esta contraseña
+
+/* ================================================================
+   DATOS DE EQUIPOS Y GRUPOS
+   flag: usa códigos ISO en https://flagcdn.com/w40/[codigo].png
+   ================================================================ */
+const GROUPS_DATA = [
+  { name:'Grupo A', teams:[
+    { name:'Argentina',    flag:'https://flagcdn.com/w40/ar.png' },
+    { name:'Marruecos',    flag:'https://flagcdn.com/w40/ma.png' },
+    { name:'Irak',         flag:'https://flagcdn.com/w40/iq.png' },
+    { name:'Ucrania',      flag:'https://flagcdn.com/w40/ua.png' }
+  ]},
+  { name:'Grupo B', teams:[
+    { name:'España',       flag:'https://flagcdn.com/w40/es.png' },
+    { name:'Japón',        flag:'https://flagcdn.com/w40/jp.png' },
+    { name:'Sudáfrica',    flag:'https://flagcdn.com/w40/za.png' },
+    { name:'Ecuador',      flag:'https://flagcdn.com/w40/ec.png' }
+  ]},
+  { name:'Grupo C', teams:[
+    { name:'Brasil',       flag:'https://flagcdn.com/w40/br.png' },
+    { name:'México',       flag:'https://flagcdn.com/w40/mx.png' },
+    { name:'Portugal',     flag:'https://flagcdn.com/w40/pt.png' },
+    { name:'Senegal',      flag:'https://flagcdn.com/w40/sn.png' }
+  ]},
+  { name:'Grupo D', teams:[
+    { name:'Francia',      flag:'https://flagcdn.com/w40/fr.png' },
+    { name:'Colombia',     flag:'https://flagcdn.com/w40/co.png' },
+    { name:'Corea del Sur',flag:'https://flagcdn.com/w40/kr.png' },
+    { name:'Australia',    flag:'https://flagcdn.com/w40/au.png' }
+  ]},
+  { name:'Grupo E', teams:[
+    { name:'Alemania',     flag:'https://flagcdn.com/w40/de.png' },
+    { name:'Uruguay',      flag:'https://flagcdn.com/w40/uy.png' },
+    { name:'Nigeria',      flag:'https://flagcdn.com/w40/ng.png' },
+    { name:'Dinamarca',    flag:'https://flagcdn.com/w40/dk.png' }
+  ]},
+  { name:'Grupo F', teams:[
+    { name:'Inglaterra',   flag:'https://flagcdn.com/w40/gb-eng.png' },
+    { name:'EE.UU.',       flag:'https://flagcdn.com/w40/us.png' },
+    { name:'Irán',         flag:'https://flagcdn.com/w40/ir.png' },
+    { name:'Polonia',      flag:'https://flagcdn.com/w40/pl.png' }
+  ]},
+  { name:'Grupo G', teams:[
+    { name:'Países Bajos', flag:'https://flagcdn.com/w40/nl.png' },
+    { name:'Croacia',      flag:'https://flagcdn.com/w40/hr.png' },
+    { name:'Argelia',      flag:'https://flagcdn.com/w40/dz.png' },
+    { name:'Serbia',       flag:'https://flagcdn.com/w40/rs.png' }
+  ]},
+  { name:'Grupo H', teams:[
+    { name:'Italia',       flag:'https://flagcdn.com/w40/it.png' },
+    { name:'Suiza',        flag:'https://flagcdn.com/w40/ch.png' },
+    { name:'Turquía',      flag:'https://flagcdn.com/w40/tr.png' },
+    { name:'Camerún',      flag:'https://flagcdn.com/w40/cm.png' }
+  ]}
+];
+
+/* ================================================================
+   RONDAS ELIMINATORIAS
+   home/away puede ser string ('1A') o
+   { name:'Nombre', flag:'url' } cuando ya se conoce el equipo
+   ================================================================ */
+const ROUNDS = {
+  octavos:[
+    { id:'o1', label:'Partido 1', home:'1A', away:'2B', score:[null,null], status:'pending' },
+    { id:'o2', label:'Partido 2', home:'1C', away:'2D', score:[null,null], status:'pending' },
+    { id:'o3', label:'Partido 3', home:'1E', away:'2F', score:[null,null], status:'pending' },
+    { id:'o4', label:'Partido 4', home:'1G', away:'2H', score:[null,null], status:'pending' },
+    { id:'o5', label:'Partido 5', home:'1B', away:'2A', score:[null,null], status:'pending' },
+    { id:'o6', label:'Partido 6', home:'1D', away:'2C', score:[null,null], status:'pending' },
+    { id:'o7', label:'Partido 7', home:'1F', away:'2E', score:[null,null], status:'pending' },
+    { id:'o8', label:'Partido 8', home:'1H', away:'2G', score:[null,null], status:'pending' }
+  ],
+  cuartos:[
+    { id:'q1', label:'Cuarto 1', home:'G.O1', away:'G.O2', score:[null,null], status:'pending' },
+    { id:'q2', label:'Cuarto 2', home:'G.O3', away:'G.O4', score:[null,null], status:'pending' },
+    { id:'q3', label:'Cuarto 3', home:'G.O5', away:'G.O6', score:[null,null], status:'pending' },
+    { id:'q4', label:'Cuarto 4', home:'G.O7', away:'G.O8', score:[null,null], status:'pending' }
+  ],
+  semis:[
+    { id:'s1', label:'Semifinal 1', home:'G.Q1', away:'G.Q2', score:[null,null], status:'pending' },
+    { id:'s2', label:'Semifinal 2', home:'G.Q3', away:'G.Q4', score:[null,null], status:'pending' }
+  ],
+  final:[
+    { id:'t3', label:'3er y 4to puesto', home:'P.S1', away:'P.S2', score:[null,null], status:'pending' },
+    { id:'f1', label:'🏆 Gran Final',    home:'G.S1', away:'G.S2', score:[null,null], status:'pending' }
+  ]
+};
+
+/* ================================================================
+   PARTICIPANTES
+   { name, avatar, exactos, parciales, pts, pronosticos:{matchId:[s1,s2]} }
+   ================================================================ */
+let participants = [];
+
+/* ════════════════════════════════════════════
+   ESTADO GLOBAL
+════════════════════════════════════════════ */
+let isAdmin = false;
+let currentModalGroup = null;
+
+// Partidos de grupos generados
+const groupMatches = {};
+GROUPS_DATA.forEach(g => {
+  groupMatches[g.name] = [];
+  for(let i=0;i<g.teams.length;i++)
+    for(let j=i+1;j<g.teams.length;j++)
+      groupMatches[g.name].push({
+        home:g.teams[i], away:g.teams[j],
+        score:[null,null], status:'pending',
+        id: g.name.replace(/\s/g,'') + i + j
+      });
+});
+
+// Todos los partidos flat (para pronósticos)
+function getAllMatches() {
+  const list = [];
+  GROUPS_DATA.forEach(g => groupMatches[g.name].forEach(m => list.push({...m, roundLabel: g.name})));
+  ['octavos','cuartos','semis','final'].forEach(k =>
+    ROUNDS[k].forEach(m => list.push({...m, roundLabel: k}))
+  );
+  return list;
+}
+
+/* ════════════════════════════════════════════
+   AUTH
+════════════════════════════════════════════ */
+function openLoginModal() {
+  document.getElementById('login-modal').style.display = 'flex';
+  document.getElementById('login-user').value = '';
+  document.getElementById('login-pass').value = '';
+  document.getElementById('login-error').style.display = 'none';
+  setTimeout(() => document.getElementById('login-user').focus(), 100);
+}
+function closeLoginModal() {
+  document.getElementById('login-modal').style.display = 'none';
+}
+function doLogin() {
+  const u = document.getElementById('login-user').value.trim();
+  const p = document.getElementById('login-pass').value;
+  if(u === ADMIN_USER && p === ADMIN_PASS) {
+    isAdmin = true;
+    closeLoginModal();
+    renderAdminBar();
+    document.getElementById('tab-admin').style.display = '';
+    showTab('admin', document.getElementById('tab-admin'));
+    renderGroups();
+    renderAllRounds();
+  } else {
+    document.getElementById('login-error').style.display = 'block';
+  }
+}
+function doLogout() {
+  isAdmin = false;
+  document.getElementById('tab-admin').style.display = 'none';
+  renderAdminBar();
+  renderGroups();
+  renderAllRounds();
+  showTab('grupos', document.querySelector('.tab'));
+}
+
+function renderAdminBar() {
+  const bar = document.getElementById('admin-bar-hero');
+  if(isAdmin) {
+    bar.innerHTML = `<span class="admin-badge">🔐 Admin</span><button class="btn-logout" onclick="doLogout()">Cerrar sesión</button>`;
+  } else {
+    bar.innerHTML = `<button class="btn-login-hero" onclick="openLoginModal()">🔐 Admin</button>`;
+  }
+}
+
+/* ════════════════════════════════════════════
+   HELPERS
+════════════════════════════════════════════ */
+function flagImg(url, cls='team-flag') {
+  if(!url) return `<span style="width:28px;display:inline-block"></span>`;
+  return `<img class="${cls}" src="${url}" alt="" onerror="this.style.opacity=0">`;
+}
+
+function showTab(id, el) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(el) el.classList.add('active');
+  if(id === 'admin') renderAdminSection();
+}
+
+/* ════════════════════════════════════════════
+   GRUPOS
+════════════════════════════════════════════ */
+function calcStandings(groupName) {
+  const s = {};
+  GROUPS_DATA.find(g=>g.name===groupName).teams.forEach(t => {
+    s[t.name] = {...t, pj:0,pg:0,pe:0,pp:0,gf:0,gc:0,pts:0};
+  });
+  groupMatches[groupName].forEach(m => {
+    if(m.score[0]===null) return;
+    const h=m.home.name, a=m.away.name, sh=m.score[0], sa=m.score[1];
+    s[h].pj++; s[a].pj++;
+    s[h].gf+=sh; s[h].gc+=sa;
+    s[a].gf+=sa; s[a].gc+=sh;
+    if(sh>sa)       { s[h].pg++; s[h].pts+=3; s[a].pp++; }
+    else if(sh===sa){ s[h].pe++; s[h].pts++;  s[a].pe++; s[a].pts++; }
+    else            { s[a].pg++; s[a].pts+=3; s[h].pp++; }
+  });
+  return Object.values(s).sort((a,b)=>b.pts-a.pts||(b.gf-b.gc)-(a.gf-a.gc)||b.gf-a.gf);
+}
+
+function renderGroups() {
+  document.getElementById('groups-grid').innerHTML = GROUPS_DATA.map(g => {
+    const st = calcStandings(g.name);
+    const played = groupMatches[g.name].filter(m=>m.score[0]!==null).length;
+    const total  = groupMatches[g.name].length;
+    const rows = st.map((t,i) => `
+      <tr class="${i===0?'q1':i===1?'q2':''}">
+        <td><div class="team-cell">${flagImg(t.flag)}<span class="team-name-text">${t.name}</span></div></td>
+        <td>${t.pj}</td><td>${t.pg}</td><td>${t.pe}</td><td>${t.pp}</td>
+        <td>${t.gf}:${t.gc}</td><td class="pts-cell">${t.pts}</td>
+      </tr>`).join('');
+    const editBtn = isAdmin
+      ? `<button class="edit-btn" onclick="openGroupModal('${g.name}')">✏️ Editar resultados</button>`
+      : '';
+    return `
+    <div class="group-card">
+      <div class="group-header">
+        <div>
+          <div class="group-title">${g.name}</div>
+          <div class="group-sub">${played}/${total} partidos jugados</div>
+        </div>
+      </div>
+      <table class="group-table">
+        <thead><tr><th>Equipo</th><th>PJ</th><th>PG</th><th>PE</th><th>PP</th><th>DG</th><th>Pts</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      ${editBtn}
+    </div>`;
+  }).join('');
+}
+
+/* Modal grupos */
+function openGroupModal(groupName) {
+  currentModalGroup = groupName;
+  document.getElementById('modal-group-title').textContent = groupName + ' — Resultados';
+  const matches = groupMatches[groupName];
+  document.getElementById('modal-matches-list').innerHTML = matches.map((m,i) => `
+    <div class="modal-match">
+      <div class="modal-team">${flagImg(m.home.flag,'team-flag')} ${m.home.name}</div>
+      <input class="modal-score-input" type="number" min="0" max="30" id="ms_${i}_0" value="${m.score[0]===null?'':m.score[0]}" placeholder="-">
+      <span style="color:var(--texto-muted);padding:0 4px">–</span>
+      <input class="modal-score-input" type="number" min="0" max="30" id="ms_${i}_1" value="${m.score[1]===null?'':m.score[1]}" placeholder="-">
+      <div class="modal-team right">${m.away.name} ${flagImg(m.away.flag,'team-flag')}</div>
+    </div>`).join('');
+  document.getElementById('group-modal').style.display = 'flex';
+}
+function saveGroupModal() {
+  groupMatches[currentModalGroup].forEach((m,i) => {
+    const v0=document.getElementById(`ms_${i}_0`).value;
+    const v1=document.getElementById(`ms_${i}_1`).value;
+    if(v0!==''&&v1!=='') { m.score=[+v0,+v1]; m.status='done'; }
+  });
+  closeGroupModal();
+  renderGroups();
+  recalcAllPoints();
+  updateStats();
+}
+function closeGroupModal() {
+  document.getElementById('group-modal').style.display = 'none';
+}
+
+/* ════════════════════════════════════════════
+   ELIMINATORIAS
+════════════════════════════════════════════ */
+function renderRound(key, containerId) {
+  document.getElementById(containerId).innerHTML = ROUNDS[key].map(m => {
+    const sh=m.score[0], sa=m.score[1], played=sh!==null;
+    const hw=played&&sh>sa, aw=played&&sa>sh;
+    const hObj = typeof m.home==='object'?m.home:null;
+    const aObj = typeof m.away==='object'?m.away:null;
+    const hName = hObj?hObj.name:m.home;
+    const aName = aObj?aObj.name:m.away;
+    const hFlag = hObj?flagImg(hObj.flag,'match-flag'):'';
+    const aFlag = aObj?flagImg(aObj.flag,'match-flag'):'';
+    const badge = m.status==='done'
+      ? `<span class="status-badge status-done">Finalizado</span>`
+      : m.status==='live'
+        ? `<span class="status-badge status-live">● En vivo</span>`
+        : `<span class="status-badge status-pending">Pendiente</span>`;
+    const editBtn = isAdmin
+      ? `<button class="save-btn" onclick="openRoundEdit('${key}','${m.id}')">✏️ Editar resultado</button>`
+      : '';
+    return `
+    <div class="match-card">
+      <div class="match-card-header"><span class="match-label">${m.label}</span>${badge}</div>
+      <div class="match-body">
+        <div class="match-row">
+          ${hFlag}
+          <span class="match-team-name ${!hObj?'tbd':''}">${hName}</span>
+          <span class="score-num ${played?(hw?'winner':'loser'):'empty'}">${played?sh:'·'}</span>
+        </div>
+        <div class="match-row">
+          ${aFlag}
+          <span class="match-team-name ${!aObj?'tbd':''}">${aName}</span>
+          <span class="score-num ${played?(aw?'winner':'loser'):'empty'}">${played?sa:'·'}</span>
+        </div>
+        ${editBtn}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderAllRounds() {
+  renderRound('octavos','octavos-matches');
+  renderRound('cuartos','cuartos-matches');
+  renderRound('semis','semis-matches');
+  renderRound('final','final-matches');
+}
+
+function openRoundEdit(roundKey, matchId) {
+  const m = ROUNDS[roundKey].find(x=>x.id===matchId);
+  const hName = typeof m.home==='object'?m.home.name:m.home;
+  const aName = typeof m.away==='object'?m.away.name:m.away;
+  const hFlag = typeof m.home==='object'?flagImg(m.home.flag,'team-flag'):'';
+  const aFlag = typeof m.away==='object'?flagImg(m.away.flag,'team-flag'):'';
+  const modal = document.createElement('div');
+  modal.className = 'modal-backdrop';
+  modal.innerHTML = `
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Editar resultado</h3>
+        <button class="modal-close" onclick="this.closest('.modal-backdrop').remove()">✕</button>
+      </div>
+      <div class="modal-match" style="justify-content:center;gap:16px;padding:20px 0">
+        <div class="modal-team" style="justify-content:flex-end">${hFlag} ${hName}</div>
+        <input class="modal-score-input" id="re_0" type="number" min="0" max="30" value="${m.score[0]===null?'':m.score[0]}" placeholder="0">
+        <span style="color:var(--texto-muted)">–</span>
+        <input class="modal-score-input" id="re_1" type="number" min="0" max="30" value="${m.score[1]===null?'':m.score[1]}" placeholder="0">
+        <div class="modal-team">${aFlag} ${aName}</div>
+      </div>
+      <div style="margin-top:8px;text-align:center">
+        <label style="font-size:12px;color:var(--texto-muted)">Estado: </label>
+        <select id="re_status" style="padding:4px 8px;border:1px solid var(--borde);border-radius:6px;font-size:13px">
+          <option value="pending" ${m.status==='pending'?'selected':''}>Pendiente</option>
+          <option value="live"    ${m.status==='live'?'selected':''}>En vivo</option>
+          <option value="done"    ${m.status==='done'?'selected':''}>Finalizado</option>
+        </select>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" onclick="this.closest('.modal-backdrop').remove()">Cancelar</button>
+        <button class="btn-primary" onclick="saveRoundEdit('${roundKey}','${matchId}',this)">Guardar</button>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+}
+
+function saveRoundEdit(roundKey, matchId, btn) {
+  const m = ROUNDS[roundKey].find(x=>x.id===matchId);
+  const v0=document.getElementById('re_0').value;
+  const v1=document.getElementById('re_1').value;
+  if(v0!==''&&v1!=='') m.score=[+v0,+v1];
+  m.status = document.getElementById('re_status').value;
+  btn.closest('.modal-backdrop').remove();
+  const map = {octavos:'octavos-matches',cuartos:'cuartos-matches',semis:'semis-matches',final:'final-matches'};
+  renderRound(roundKey, map[roundKey]);
+  recalcAllPoints();
+  updateStats();
+}
+
+/* ════════════════════════════════════════════
+   POLLA / RANKING
+════════════════════════════════════════════ */
+function recalcAllPoints() {
+  participants.forEach(p => {
+    let exactos=0, parciales=0;
+    if(!p.pronosticos) { p.exactos=0; p.parciales=0; p.pts=0; return; }
+    // grupos
+    GROUPS_DATA.forEach(g => {
+      groupMatches[g.name].forEach(m => {
+        if(m.score[0]===null) return;
+        const pr = p.pronosticos[m.id];
+        if(!pr||pr[0]===null) return;
+        if(pr[0]===m.score[0]&&pr[1]===m.score[1]) { exactos++; }
+        else {
+          const rReal = Math.sign(m.score[0]-m.score[1]);
+          const rPron = Math.sign(pr[0]-pr[1]);
+          if(rReal===rPron) parciales++;
+        }
+      });
+    });
+    // rondas
+    ['octavos','cuartos','semis','final'].forEach(k => {
+      ROUNDS[k].forEach(m => {
+        if(m.score[0]===null) return;
+        const pr = p.pronosticos[m.id];
+        if(!pr||pr[0]===null) return;
+        if(pr[0]===m.score[0]&&pr[1]===m.score[1]) { exactos++; }
+        else {
+          const rReal = Math.sign(m.score[0]-m.score[1]);
+          const rPron = Math.sign(pr[0]-pr[1]);
+          if(rReal===rPron) parciales++;
+        }
+      });
+    });
+    p.exactos  = exactos;
+    p.parciales= parciales;
+    p.pts      = exactos*3 + parciales*1;  // 👈 sistema de puntos: exacto=3, ganador=1
+  });
+  renderRanking();
+}
+
+function renderRanking() {
+  const sorted = [...participants].sort((a,b)=>b.pts-a.pts);
+  document.getElementById('st-part').textContent   = participants.length;
+  document.getElementById('st-leader').textContent = sorted[0]?.name||'—';
+  const medals = ['🥇','🥈','🥉'];
+  const tbody = document.getElementById('ranking-body');
+  if(!sorted.length) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--texto-muted)">Aún no hay participantes</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = sorted.map((p,i) => {
+    const av = p.avatar
+      ? `<img class="participant-avatar" src="${p.avatar}" alt="${p.name}" onerror="this.style.display='none'">`
+      : `<div class="participant-avatar" style="display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15px;background:var(--verde-claro);color:var(--verde)">${p.name[0].toUpperCase()}</div>`;
+    return `<tr class="rank-${i+1}">
+      <td class="rank-num">${medals[i]||i+1}</td>
+      <td><div class="participant-name-cell">${av}<span>${p.name}</span></div></td>
+      <td>${p.exactos}</td><td>${p.parciales}</td>
+      <td class="pts-cell-big">${p.pts}</td>
+    </tr>`;
+  }).join('');
+}
+
+function updateStats() {
+  let played=0;
+  Object.keys(groupMatches).forEach(g=>groupMatches[g].forEach(m=>{if(m.score[0]!==null)played++;}));
+  Object.keys(ROUNDS).forEach(k=>ROUNDS[k].forEach(m=>{if(m.score[0]!==null)played++;}));
+  document.getElementById('st-played').textContent = played;
+}
+
+/* ════════════════════════════════════════════
+   PANEL ADMIN
+════════════════════════════════════════════ */
+function renderAdminSection() {
+  const el = document.getElementById('admin-content');
+  if(!isAdmin) {
+    el.innerHTML = `
+      <div class="nonadmin-notice">
+        <p>🔐 Esta sección es solo para el administrador.</p>
+        <button class="btn-login-inline" onclick="openLoginModal()">Iniciar sesión</button>
+      </div>`;
+    return;
+  }
+
+  const participantRows = participants.map((p,i) => `
+    <div class="participant-admin-row" id="prow_${i}">
+      <div class="participant-admin-row-top">
+        <span class="participant-admin-name">${p.name}</span>
+        <button class="btn-edit-pts" onclick="openPronosticosModal(${i})">📝 Pronósticos</button>
+        <button class="btn-del" onclick="removeParticipant(${i})">✕</button>
+      </div>
+      <div style="font-size:12px;color:var(--texto-muted)">
+        Exactos: <strong>${p.exactos}</strong> &nbsp;|&nbsp;
+        Parciales: <strong>${p.parciales}</strong> &nbsp;|&nbsp;
+        Puntos: <strong style="color:var(--verde)">${p.pts}</strong>
+      </div>
+    </div>`).join('');
+
+  el.innerHTML = `
+    <div class="puntos-info">
+      <strong>Sistema de puntos:</strong> Resultado exacto (marcador) = 3 pts · Ganador/empate correcto = 1 pt<br>
+      Edita los pronósticos de cada participante y los puntos se calculan automáticamente al guardar resultados.
+    </div>
+
+    <div class="admin-panel">
+      <div class="admin-panel-header">
+        <span>👥</span>
+        <h3>Participantes</h3>
+      </div>
+      <div class="admin-panel-body">
+        <div class="participants-admin-list" id="participants-list">
+          ${participantRows || '<p style="color:var(--texto-muted);font-size:14px">Aún no hay participantes.</p>'}
+        </div>
+        <div class="admin-section-title">Agregar participante</div>
+        <div class="add-row">
+          <input type="text" id="new-name" placeholder="Nombre del participante...">
+          <button class="btn-admin-add" onclick="addParticipant()">+ Agregar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-panel" style="margin-top:20px">
+      <div class="admin-panel-header">
+        <span>⚽</span>
+        <h3>Resultados de grupos</h3>
+      </div>
+      <div class="admin-panel-body">
+        <p style="font-size:13px;color:var(--texto-muted);margin-bottom:14px">También puedes editar los resultados directamente desde la pestaña <strong>Grupos</strong>.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          ${GROUPS_DATA.map(g=>`<button class="edit-btn" style="margin:0" onclick="openGroupModal('${g.name}')">${g.name}</button>`).join('')}
+        </div>
+      </div>
+    </div>`;
+}
+
+function addParticipant() {
+  const inp = document.getElementById('new-name');
+  const name = inp.value.trim();
+  if(!name) return;
+  participants.push({ name, avatar:'', exactos:0, parciales:0, pts:0, pronosticos:{} });
+  inp.value = '';
+  renderAdminSection();
+  renderRanking();
+}
+
+function removeParticipant(i) {
+  if(!confirm(`¿Eliminar a "${participants[i].name}"?`)) return;
+  participants.splice(i,1);
+  renderAdminSection();
+  renderRanking();
+}
+
+/* ════════════════════════════════════════════
+   MODAL DE PRONÓSTICOS
+════════════════════════════════════════════ */
+function openPronosticosModal(pIdx) {
+  const p = participants[pIdx];
+  if(!p.pronosticos) p.pronosticos = {};
+  const allM = getAllMatches();
+
+  // Agrupar por ronda
+  const sections = {};
+  allM.forEach(m => {
+    if(!sections[m.roundLabel]) sections[m.roundLabel] = [];
+    sections[m.roundLabel].push(m);
+  });
+
+  const sectionsHtml = Object.keys(sections).map(label => {
+    const rows = sections[label].map(m => {
+      const hName = typeof m.home==='object'?m.home.name:m.home;
+      const aName = typeof m.away==='object'?m.away.name:m.away;
+      const pr = p.pronosticos[m.id] || [null,null];
+      return `
+        <div class="modal-match" style="gap:8px">
+          <div class="modal-team" style="font-size:12px;flex:1;text-align:right">${hName}</div>
+          <input class="modal-score-input" style="width:38px;font-size:14px" type="number" min="0" max="30"
+            id="pr_${m.id}_0" value="${pr[0]===null?'':pr[0]}" placeholder="-">
+          <span style="color:var(--texto-muted);font-size:12px">–</span>
+          <input class="modal-score-input" style="width:38px;font-size:14px" type="number" min="0" max="30"
+            id="pr_${m.id}_1" value="${pr[1]===null?'':pr[1]}" placeholder="-">
+          <div class="modal-team" style="font-size:12px;flex:1">${aName}</div>
+        </div>`;
+    }).join('');
+    return `<p style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:var(--texto-muted);margin:14px 0 4px">${label}</p>${rows}`;
+  }).join('');
+
+  const modal = document.createElement('div');
+  modal.className = 'modal-backdrop';
+  modal.innerHTML = `
+    <div class="modal" style="width:520px">
+      <div class="modal-header">
+        <h3>📝 Pronósticos — ${p.name}</h3>
+        <button class="modal-close" onclick="this.closest('.modal-backdrop').remove()">✕</button>
+      </div>
+      <p style="font-size:12px;color:var(--texto-muted);margin-bottom:12px">Ingresa el marcador que el participante pronostica para cada partido.</p>
+      ${sectionsHtml}
+      <div class="modal-footer">
+        <button class="btn-cancel" onclick="this.closest('.modal-backdrop').remove()">Cancelar</button>
+        <button class="btn-primary-admin" onclick="savePronosticos(${pIdx},this)">Guardar pronósticos</button>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+}
+
+function savePronosticos(pIdx, btn) {
+  const p = participants[pIdx];
+  if(!p.pronosticos) p.pronosticos={};
+  const allM = getAllMatches();
+  allM.forEach(m => {
+    const v0 = document.getElementById(`pr_${m.id}_0`)?.value;
+    const v1 = document.getElementById(`pr_${m.id}_1`)?.value;
+    if(v0!==undefined) {
+      p.pronosticos[m.id] = (v0===''||v1==='') ? [null,null] : [+v0, +v1];
+    }
+  });
+  btn.closest('.modal-backdrop').remove();
+  recalcAllPoints();
+  renderAdminSection();
+}
+
+/* ════════════════════════════════════════════
+   INIT
+════════════════════════════════════════════ */
+renderAdminBar();
+renderGroups();
+renderAllRounds();
+renderRanking();
+updateStats();
+</script>
+</body>
+</html>
